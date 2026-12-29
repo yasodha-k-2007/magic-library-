@@ -271,6 +271,7 @@ body {
   border: 2px solid rgba(255, 255, 255, 0.75);
   box-shadow: 0 0 14px currentColor;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
+  animation: floatOrb 3.2s ease-in-out infinite;
 }
 
 .enchanted-book::before {
