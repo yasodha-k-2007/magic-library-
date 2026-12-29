@@ -479,6 +479,18 @@ body {
   opacity: 1;
   border-color: #38bdf8;
   box-shadow: 0 0 24px rgba(56, 189, 248, 0.7);
+  animation: passageOpen 0.7s ease-out forwards;
+}
+
+@keyframes passageOpen {
+  0% {
+    transform: scaleY(0.85);
+    filter: brightness(0.6);
+  }
+  100% {
+    transform: scaleY(1);
+    filter: brightness(1.1);
+  }
 }
 
 #secret-passage.unlocked .passage-lock {

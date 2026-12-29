@@ -271,6 +271,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       renderPlayer();
+      checkPassageEntry();
       const bookShown = checkBookIdentification();
       if (!bookShown && bumpedObstacle && bookInfoEl) {
         bookInfoEl.innerHTML = `
@@ -363,9 +364,35 @@ document.addEventListener('DOMContentLoaded', () => {
       score += 50;
       updateHud();
       activateMagic();
-      arrangementFeedbackEl.textContent = 'Magic Activated! The Arcane Seal opens!';
+      arrangementFeedbackEl.textContent = 'Magic Activated! The Secret Passage is open!';
+      setTimeout(() => {
+        if (arrangementPanel) arrangementPanel.classList.add('hidden');
+        player.active = true;
+        animationFrameId = requestAnimationFrame(updatePlayer);
+      }, 1400);
     } else {
       arrangementFeedbackEl.textContent = 'Some books are out of place. Try again!';
+    }
+  }
+
+  function checkPassageEntry() {
+    if (!secretPassageEl || !secretPassageEl.classList.contains('unlocked')) return;
+
+    const containerRect = gameContainer.getBoundingClientRect();
+    const r = secretPassageEl.getBoundingClientRect();
+    const passageBox = {
+      x: r.left - containerRect.left,
+      y: r.top - containerRect.top,
+      width: r.width,
+      height: r.height,
+    };
+
+    if (rectsOverlap(player, passageBox)) {
+      player.active = false;
+      if (magicBannerEl) {
+        magicBannerEl.textContent = 'You entered the Secret Passage! Level Complete!';
+        magicBannerEl.classList.remove('hidden');
+      }
     }
   }
 
