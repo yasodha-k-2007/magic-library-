@@ -396,6 +396,53 @@ body {
   color: #fde68a;
 }
 
+#game-container.magic-active {
+  border-color: #e879f9;
+  box-shadow: 0 0 36px rgba(217, 70, 239, 0.65), inset 0 0 40px rgba(168, 85, 247, 0.35);
+}
+
+#game-container.magic-active .door-rune {
+  width: 38px;
+  height: 38px;
+  box-shadow: 0 0 32px #f0abfc, 0 0 60px #a855f7;
+  animation: runePulse 1.6s ease-in-out infinite;
+}
+
+#game-container.magic-active .magic-orb {
+  box-shadow: 0 0 22px #fde047;
+  opacity: 1;
+}
+
+@keyframes runePulse {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.25);
+  }
+}
+
+#magic-banner {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 11;
+  padding: 0.5rem 1.2rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.92), rgba(192, 38, 211, 0.92));
+  border: 1px solid #f5d0fe;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  box-shadow: 0 0 20px rgba(232, 121, 249, 0.7);
+  white-space: nowrap;
+}
+
+#magic-banner.hidden {
+  display: none;
+}
+
 #start-screen.hidden {
   display: none;
 }

@@ -14,6 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const collectedTrayEl = document.getElementById('collected-tray');
   const checkArrangementBtn = document.getElementById('check-arrangement-btn');
   const arrangementFeedbackEl = document.getElementById('arrangement-feedback');
+  const magicBannerEl = document.getElementById('magic-banner');
   const scoreEl = document.getElementById('score');
   const levelEl = document.getElementById('level');
 
@@ -360,9 +361,24 @@ document.addEventListener('DOMContentLoaded', () => {
     if (allCorrect) {
       score += 50;
       updateHud();
-      arrangementFeedbackEl.textContent = 'The Arcane Seal opens! All books are in harmony!';
+      activateMagic();
+      arrangementFeedbackEl.textContent = 'Magic Activated! The Arcane Seal opens!';
     } else {
       arrangementFeedbackEl.textContent = 'Some books are out of place. Try again!';
+    }
+  }
+
+  function activateMagic() {
+    gameContainer.classList.add('magic-active');
+    if (magicBannerEl) {
+      magicBannerEl.classList.remove('hidden');
+    }
+  }
+
+  function deactivateMagic() {
+    gameContainer.classList.remove('magic-active');
+    if (magicBannerEl) {
+      magicBannerEl.classList.add('hidden');
     }
   }
 
@@ -373,6 +389,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (arrangementPanel) {
       arrangementPanel.classList.add('hidden');
     }
+    deactivateMagic();
     if (animationFrameId) {
       cancelAnimationFrame(animationFrameId);
     }
@@ -401,6 +418,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (arrangementPanel) {
       arrangementPanel.classList.add('hidden');
     }
+    deactivateMagic();
     playerEl.classList.remove('active');
     if (startScreen) {
       startScreen.classList.remove('hidden');
