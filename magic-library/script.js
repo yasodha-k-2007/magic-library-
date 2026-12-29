@@ -17,6 +17,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const arrangementFeedbackEl = document.getElementById('arrangement-feedback');
   const magicBannerEl = document.getElementById('magic-banner');
   const secretPassageEl = document.getElementById('secret-passage');
+  const levelCompleteScreen = document.getElementById('level-complete-screen');
+  const nextLevelBtn = document.getElementById('next-level-btn');
   const scoreEl = document.getElementById('score');
   const levelEl = document.getElementById('level');
 
@@ -76,6 +78,8 @@ document.addEventListener('DOMContentLoaded', () => {
   let spawnedBooks = [];
   let collectedCount = 0;
   let score = 0;
+  let currentLevel = 1;
+  let level2Unlocked = false;
   let selectedBookId = null;
   let slotPlacements = {};
   let soundEnabled = true;
@@ -225,6 +229,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (scoreEl) {
       scoreEl.textContent = `Score: ${score}`;
+    }
+    if (levelEl) {
+      levelEl.textContent = `Level: ${currentLevel}`;
     }
   }
 
@@ -454,9 +461,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (rectsOverlap(player, passageBox)) {
       player.active = false;
+      level2Unlocked = true;
       if (magicBannerEl) {
-        magicBannerEl.textContent = 'You entered the Secret Passage! Level Complete!';
+        magicBannerEl.textContent = `Level ${currentLevel} Complete!`;
         magicBannerEl.classList.remove('hidden');
+      }
+      if (levelCompleteScreen) {
+        levelCompleteScreen.classList.remove('hidden');
       }
     }
   }
@@ -491,6 +502,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (arrangementPanel) {
       arrangementPanel.classList.add('hidden');
     }
+    if (levelCompleteScreen) {
+      levelCompleteScreen.classList.add('hidden');
+    }
     deactivateMagic();
     if (animationFrameId) {
       cancelAnimationFrame(animationFrameId);
@@ -515,12 +529,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     keys.clear();
     stopBgMusic();
+    currentLevel = 1;
+    level2Unlocked = false;
     collectedCount = 0;
     score = 0;
     updateHud();
     clearBooks();
     if (arrangementPanel) {
       arrangementPanel.classList.add('hidden');
+    }
+    if (levelCompleteScreen) {
+      levelCompleteScreen.classList.add('hidden');
     }
     deactivateMagic();
     playerEl.classList.remove('active');
@@ -548,6 +567,11 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (player.active) {
       startBgMusic();
     }
+  });
+  nextLevelBtn?.addEventListener('click', () => {
+    if (!level2Unlocked) return;
+    currentLevel = 2;
+    startGame();
   });
   checkArrangementBtn?.addEventListener('click', checkArrangement);
   startGameBtn?.addEventListener('click', startGame);
