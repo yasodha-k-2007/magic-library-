@@ -232,6 +232,69 @@ body {
   border-bottom: 16px solid #7c3aed;
 }
 
+#books-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.enchanted-book {
+  position: absolute;
+  width: 30px;
+  height: 36px;
+  border-radius: 4px 7px 7px 4px;
+  border: 2px solid rgba(255, 255, 255, 0.75);
+  box-shadow: 0 0 14px currentColor;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.enchanted-book::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 4px;
+  bottom: 4px;
+  width: 3px;
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 2px;
+}
+
+.enchanted-book.nearby {
+  transform: scale(1.18);
+  box-shadow: 0 0 22px currentColor;
+}
+
+#book-info {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8;
+  background: rgba(18, 14, 34, 0.92);
+  border: 1px solid #a855f7;
+  border-radius: 8px;
+  padding: 0.6rem 1rem;
+  text-align: center;
+  max-width: 90%;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+}
+
+#book-info.hidden {
+  display: none;
+}
+
+#book-info .book-title {
+  font-weight: 700;
+  color: #f5d0fe;
+  font-size: 0.95rem;
+}
+
+#book-info .book-meta {
+  font-size: 0.8rem;
+  color: #c4b5fd;
+}
+
 #start-screen.hidden {
   display: none;
 }
