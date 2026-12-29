@@ -34,6 +34,8 @@ document.addEventListener('DOMContentLoaded', () => {
     playerEl.style.transform = `translate(${player.x}px, ${player.y}px)`;
   }
 
+  let animationFrameId = null;
+
   function updatePlayer() {
     if (!player.active) return;
 
@@ -46,6 +48,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (keys.has('ArrowRight') || keys.has('KeyD')) dx += 1;
 
     if (dx !== 0 || dy !== 0) {
+      if (dx !== 0 && dy !== 0) {
+        dx *= Math.SQRT1_2;
+        dy *= Math.SQRT1_2;
+      }
+
       const maxX = gameContainer.clientWidth - player.width;
       const maxY = gameContainer.clientHeight - player.height;
       player.x = Math.max(0, Math.min(maxX, player.x + dx * player.speed));
@@ -53,21 +60,28 @@ document.addEventListener('DOMContentLoaded', () => {
       renderPlayer();
     }
 
-    requestAnimationFrame(updatePlayer);
+    animationFrameId = requestAnimationFrame(updatePlayer);
   }
 
   function startGame() {
     if (startScreen) {
       startScreen.classList.add('hidden');
     }
+    if (animationFrameId) {
+      cancelAnimationFrame(animationFrameId);
+    }
     player.active = true;
     playerEl.classList.add('active');
     centerPlayer();
-    requestAnimationFrame(updatePlayer);
+    animationFrameId = requestAnimationFrame(updatePlayer);
   }
 
   function resetGame() {
     player.active = false;
+    if (animationFrameId) {
+      cancelAnimationFrame(animationFrameId);
+      animationFrameId = null;
+    }
     keys.clear();
     playerEl.classList.remove('active');
     if (startScreen) {
