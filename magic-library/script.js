@@ -565,6 +565,17 @@ document.addEventListener('DOMContentLoaded', () => {
         magicBannerEl.classList.remove('hidden');
       }
       if (levelCompleteScreen) {
+        const titleEl = levelCompleteScreen.querySelector('.game-title');
+        const subEl = levelCompleteScreen.querySelector('.game-subtitle');
+        if (currentLevel >= 2) {
+          if (titleEl) titleEl.textContent = 'Level 2 Complete!';
+          if (subEl) subEl.textContent = 'You conquered the Arcane Hazards and mastered the Magic Library!';
+          if (nextLevelBtn) nextLevelBtn.textContent = 'Play Again';
+        } else {
+          if (titleEl) titleEl.textContent = 'Level 1 Complete!';
+          if (subEl) subEl.textContent = 'You unlocked the Secret Passage and awakened the Arcane Library.';
+          if (nextLevelBtn) nextLevelBtn.textContent = 'Start Level 2';
+        }
         levelCompleteScreen.classList.remove('hidden');
       }
     }
@@ -672,6 +683,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
   nextLevelBtn?.addEventListener('click', () => {
+    if (currentLevel >= 2) {
+      currentLevel = 1;
+      level2Unlocked = false;
+      startGame();
+      return;
+    }
     if (!level2Unlocked) return;
     currentLevel = 2;
     startGame();
