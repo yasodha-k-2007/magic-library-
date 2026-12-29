@@ -96,6 +96,40 @@ document.addEventListener('DOMContentLoaded', () => {
     playerEl.style.transform = `translate(${player.x}px, ${player.y}px)`;
   }
 
+  function rectsOverlap(a, b) {
+    return (
+      a.x < b.x + b.width &&
+      a.x + a.width > b.x &&
+      a.y < b.y + b.height &&
+      a.y + a.height > b.y
+    );
+  }
+
+  function getObstacles() {
+    const containerRect = gameContainer.getBoundingClientRect();
+    const obstacles = [];
+    const selectors = [
+      { sel: '.bookshelf.left', label: 'Left Bookshelf', message: 'Ancient leather-bound volumes line the shelves.' },
+      { sel: '.bookshelf.right', label: 'Right Bookshelf', message: 'Glowing scrolls and arcane tomes rest here.' },
+      { sel: '.library-door', label: 'Arcane Door', message: 'Sealed by magic. Collect and arrange all 5 books!' },
+    ];
+
+    for (const item of selectors) {
+      const el = gameContainer.querySelector(item.sel);
+      if (!el) continue;
+      const r = el.getBoundingClientRect();
+      obstacles.push({
+        x: r.left - containerRect.left,
+        y: r.top - containerRect.top,
+        width: r.width,
+        height: r.height,
+        label: item.label,
+        message: item.message,
+      });
+    }
+    return obstacles;
+  }
+
   function spawnBooks() {
     if (!booksLayer) return;
     clearBooks();
@@ -186,9 +220,10 @@ document.addEventListener('DOMContentLoaded', () => {
         <div class="book-meta">${identified.description}</div>
       `;
       bookInfoEl.classList.remove('hidden');
-    } else {
-      bookInfoEl.classList.add('hidden');
+      return true;
     }
+    bookInfoEl.classList.add('hidden');
+    return false;
   }
 
   let animationFrameId = null;
@@ -212,10 +247,36 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const maxX = gameContainer.clientWidth - player.width;
       const maxY = gameContainer.clientHeight - player.height;
-      player.x = Math.max(0, Math.min(maxX, player.x + dx * player.speed));
-      player.y = Math.max(0, Math.min(maxY, player.y + dy * player.speed));
+      const obstacles = getObstacles();
+      let bumpedObstacle = null;
+
+      const nextX = Math.max(0, Math.min(maxX, player.x + dx * player.speed));
+      const boxX = { x: nextX, y: player.y, width: player.width, height: player.height };
+      const hitX = obstacles.find((obs) => rectsOverlap(boxX, obs));
+      if (!hitX) {
+        player.x = nextX;
+      } else {
+        bumpedObstacle = hitX;
+      }
+
+      const nextY = Math.max(0, Math.min(maxY, player.y + dy * player.speed));
+      const boxY = { x: player.x, y: nextY, width: player.width, height: player.height };
+      const hitY = obstacles.find((obs) => rectsOverlap(boxY, obs));
+      if (!hitY) {
+        player.y = nextY;
+      } else {
+        bumpedObstacle = bumpedObstacle || hitY;
+      }
+
       renderPlayer();
-      checkBookIdentification();
+      const bookShown = checkBookIdentification();
+      if (!bookShown && bumpedObstacle && bookInfoEl) {
+        bookInfoEl.innerHTML = `
+          <div class="book-title">${bumpedObstacle.label}</div>
+          <div class="book-meta">${bumpedObstacle.message}</div>
+        `;
+        bookInfoEl.classList.remove('hidden');
+      }
     }
 
     animationFrameId = requestAnimationFrame(updatePlayer);
