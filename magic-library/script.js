@@ -9,6 +9,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const booksLayer = document.getElementById('books-layer');
   const bookInfoEl = document.getElementById('book-info');
   const booksCountEl = document.getElementById('books-count');
+  const arrangementPanel = document.getElementById('arrangement-panel');
+  const puzzleSlotsEl = document.getElementById('puzzle-slots');
+  const collectedTrayEl = document.getElementById('collected-tray');
+  const checkArrangementBtn = document.getElementById('check-arrangement-btn');
+  const arrangementFeedbackEl = document.getElementById('arrangement-feedback');
   const scoreEl = document.getElementById('score');
   const levelEl = document.getElementById('level');
 
@@ -68,6 +73,8 @@ document.addEventListener('DOMContentLoaded', () => {
   let spawnedBooks = [];
   let collectedCount = 0;
   let score = 0;
+  let selectedBookId = null;
+  let slotPlacements = {};
 
   const keys = new Set();
   const player = {
@@ -154,6 +161,9 @@ document.addEventListener('DOMContentLoaded', () => {
         score += 10;
         updateHud();
         identified = { ...book, justCollected: true };
+        if (collectedCount === BOOK_CATALOG.length) {
+          openArrangementPuzzle();
+        }
         continue;
       }
 
@@ -211,9 +221,96 @@ document.addEventListener('DOMContentLoaded', () => {
     animationFrameId = requestAnimationFrame(updatePlayer);
   }
 
+  function openArrangementPuzzle() {
+    if (!arrangementPanel) return;
+    player.active = false;
+    selectedBookId = null;
+    slotPlacements = {};
+    if (arrangementFeedbackEl) arrangementFeedbackEl.textContent = '';
+    renderPuzzle();
+    arrangementPanel.classList.remove('hidden');
+  }
+
+  function renderPuzzle() {
+    if (!puzzleSlotsEl || !collectedTrayEl) return;
+
+    puzzleSlotsEl.innerHTML = '';
+    BOOK_CATALOG.forEach((expected) => {
+      const slotBtn = document.createElement('button');
+      slotBtn.type = 'button';
+      slotBtn.className = 'puzzle-slot';
+      const placedId = slotPlacements[expected.id];
+      const placedBook = BOOK_CATALOG.find((b) => b.id === placedId);
+
+      if (placedBook) {
+        slotBtn.classList.add('filled');
+        slotBtn.innerHTML = `<strong>${placedBook.title}</strong><span>${expected.element}</span>`;
+      } else {
+        slotBtn.innerHTML = `<span>Slot:</span><strong>${expected.element}</strong>`;
+      }
+
+      slotBtn.addEventListener('click', () => {
+        if (selectedBookId) {
+          slotPlacements[expected.id] = selectedBookId;
+          selectedBookId = null;
+          renderPuzzle();
+        } else if (placedId) {
+          delete slotPlacements[expected.id];
+          renderPuzzle();
+        }
+      });
+
+      puzzleSlotsEl.appendChild(slotBtn);
+    });
+
+    const placedIds = new Set(Object.values(slotPlacements));
+    const trayBooks = [...BOOK_CATALOG].reverse().filter((b) => !placedIds.has(b.id));
+
+    collectedTrayEl.innerHTML = '';
+    trayBooks.forEach((book) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'tray-book';
+      if (selectedBookId === book.id) btn.classList.add('selected');
+      btn.style.backgroundColor = book.color;
+      btn.textContent = book.title;
+      btn.addEventListener('click', () => {
+        selectedBookId = selectedBookId === book.id ? null : book.id;
+        renderPuzzle();
+      });
+      collectedTrayEl.appendChild(btn);
+    });
+  }
+
+  function checkArrangement() {
+    if (!puzzleSlotsEl || !arrangementFeedbackEl) return;
+
+    const slotButtons = puzzleSlotsEl.querySelectorAll('.puzzle-slot');
+    let allCorrect = true;
+
+    BOOK_CATALOG.forEach((expected, index) => {
+      const slotBtn = slotButtons[index];
+      const isCorrect = slotPlacements[expected.id] === expected.id;
+      slotBtn.classList.remove('correct', 'wrong');
+      slotBtn.classList.add(isCorrect ? 'correct' : 'wrong');
+      if (!isCorrect) allCorrect = false;
+    });
+
+    if (allCorrect) {
+      score += 50;
+      updateHud();
+      arrangementFeedbackEl.textContent = 'The Arcane Seal opens! All books are in harmony!';
+    } else {
+      arrangementFeedbackEl.textContent = 'Some books are out of place. Try again!';
+    }
+  }
+
   function startGame() {
     if (startScreen) {
       startScreen.classList.add('hidden');
+    }
+    if (arrangementPanel) {
+      arrangementPanel.classList.add('hidden');
     }
     if (animationFrameId) {
       cancelAnimationFrame(animationFrameId);
@@ -240,6 +337,9 @@ document.addEventListener('DOMContentLoaded', () => {
     score = 0;
     updateHud();
     clearBooks();
+    if (arrangementPanel) {
+      arrangementPanel.classList.add('hidden');
+    }
     playerEl.classList.remove('active');
     if (startScreen) {
       startScreen.classList.remove('hidden');
@@ -257,6 +357,7 @@ document.addEventListener('DOMContentLoaded', () => {
     keys.delete(e.code);
   });
 
+  checkArrangementBtn?.addEventListener('click', checkArrangement);
   startGameBtn?.addEventListener('click', startGame);
   startBtn?.addEventListener('click', startGame);
   resetBtn?.addEventListener('click', resetGame);

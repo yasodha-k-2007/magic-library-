@@ -50,6 +50,17 @@
 
       <div id="player" aria-label="Player character"></div>
 
+      <section id="arrangement-panel" class="hidden" aria-label="Book arrangement puzzle">
+        <h2>Arcane Book Arrangement</h2>
+        <p class="puzzle-hint">Select a book below, then click its matching elemental slot.</p>
+        <div id="puzzle-slots"></div>
+        <div id="collected-tray"></div>
+        <div class="puzzle-actions">
+          <button id="check-arrangement-btn" type="button">Check Arrangement</button>
+        </div>
+        <p id="arrangement-feedback" aria-live="polite"></p>
+      </section>
+
       <section id="start-screen" aria-label="Start screen">
         <div class="start-content">
           <h2 class="game-title">Magic Library</h2>

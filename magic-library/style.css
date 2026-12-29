@@ -301,6 +301,101 @@ body {
   color: #c4b5fd;
 }
 
+#arrangement-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  background: rgba(15, 12, 28, 0.92);
+  backdrop-filter: blur(5px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+#arrangement-panel.hidden {
+  display: none;
+}
+
+.puzzle-hint {
+  font-size: 0.9rem;
+  color: #c4b5fd;
+}
+
+#puzzle-slots,
+#collected-tray {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
+}
+
+.puzzle-slot {
+  width: 112px;
+  min-height: 68px;
+  padding: 0.45rem;
+  border: 2px dashed #6d28d9;
+  border-radius: 8px;
+  background: rgba(30, 27, 50, 0.85);
+  color: #ddd6fe;
+  font-size: 0.78rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.puzzle-slot.filled {
+  border-style: solid;
+  border-color: #a855f7;
+}
+
+.puzzle-slot.correct {
+  border-color: #4ade80;
+  box-shadow: 0 0 12px rgba(74, 222, 128, 0.45);
+}
+
+.puzzle-slot.wrong {
+  border-color: #f87171;
+  box-shadow: 0 0 12px rgba(248, 113, 113, 0.45);
+}
+
+.tray-book {
+  padding: 0.45rem 0.75rem;
+  border-radius: 6px;
+  border: 2px solid rgba(255, 255, 255, 0.6);
+  color: #ffffff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tray-book.selected {
+  outline: 3px solid #fde047;
+  transform: translateY(-2px);
+}
+
+#check-arrangement-btn {
+  padding: 0.55rem 1.25rem;
+  border: none;
+  border-radius: 6px;
+  background: #7c3aed;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#arrangement-feedback {
+  min-height: 1.25rem;
+  font-weight: 600;
+  color: #fde68a;
+}
+
 #start-screen.hidden {
   display: none;
 }
