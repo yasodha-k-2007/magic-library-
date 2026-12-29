@@ -265,6 +265,12 @@ body {
   box-shadow: 0 0 22px currentColor;
 }
 
+.enchanted-book.collected {
+  opacity: 0;
+  transform: scale(1.4);
+  pointer-events: none;
+}
+
 #book-info {
   position: absolute;
   bottom: 14px;

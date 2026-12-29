@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const playerEl = document.getElementById('player');
   const booksLayer = document.getElementById('books-layer');
   const bookInfoEl = document.getElementById('book-info');
+  const booksCountEl = document.getElementById('books-count');
   const scoreEl = document.getElementById('score');
   const levelEl = document.getElementById('level');
 
@@ -65,6 +66,8 @@ document.addEventListener('DOMContentLoaded', () => {
   ];
 
   let spawnedBooks = [];
+  let collectedCount = 0;
+  let score = 0;
 
   const keys = new Set();
   const player = {
@@ -105,8 +108,17 @@ document.addEventListener('DOMContentLoaded', () => {
       el.style.top = `${y}px`;
 
       booksLayer.appendChild(el);
-      return { ...book, x, y, width: 30, height: 36, el };
+      return { ...book, x, y, width: 30, height: 36, collected: false, el };
     });
+  }
+
+  function updateHud() {
+    if (booksCountEl) {
+      booksCountEl.textContent = `Books: ${collectedCount} / ${BOOK_CATALOG.length}`;
+    }
+    if (scoreEl) {
+      scoreEl.textContent = `Score: ${score}`;
+    }
   }
 
   function clearBooks() {
@@ -127,6 +139,24 @@ document.addEventListener('DOMContentLoaded', () => {
     const pad = 12;
 
     for (const book of spawnedBooks) {
+      if (book.collected) continue;
+
+      const isTouching =
+        player.x < book.x + book.width &&
+        player.x + player.width > book.x &&
+        player.y < book.y + book.height &&
+        player.y + player.height > book.y;
+
+      if (isTouching) {
+        book.collected = true;
+        book.el.classList.add('collected');
+        collectedCount += 1;
+        score += 10;
+        updateHud();
+        identified = { ...book, justCollected: true };
+        continue;
+      }
+
       const isNear =
         player.x < book.x + book.width + pad &&
         player.x + player.width + pad > book.x &&
@@ -140,8 +170,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (identified) {
+      const prefix = identified.justCollected ? 'Collected: ' : '';
       bookInfoEl.innerHTML = `
-        <div class="book-title">${identified.title} (${identified.element})</div>
+        <div class="book-title">${prefix}${identified.title} (${identified.element})</div>
         <div class="book-meta">${identified.description}</div>
       `;
       bookInfoEl.classList.remove('hidden');
@@ -189,6 +220,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     player.active = true;
     playerEl.classList.add('active');
+    collectedCount = 0;
+    score = 0;
+    updateHud();
     spawnBooks();
     centerPlayer();
     checkBookIdentification();
@@ -202,6 +236,9 @@ document.addEventListener('DOMContentLoaded', () => {
       animationFrameId = null;
     }
     keys.clear();
+    collectedCount = 0;
+    score = 0;
+    updateHud();
     clearBooks();
     playerEl.classList.remove('active');
     if (startScreen) {
