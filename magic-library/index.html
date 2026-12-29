@@ -34,16 +34,10 @@
           <div class="shelf"></div>
         </div>
 
-        <div class="library-door">
-          <div class="door-arch"></div>
+        <div id="arcane-door" class="library-door" aria-label="Arcane Door">
           <div class="door-panel left-panel"></div>
           <div class="door-panel right-panel"></div>
           <div class="door-rune"></div>
-        </div>
-
-        <div id="secret-passage" class="locked" aria-label="Secret passage">
-          <div class="passage-portal"></div>
-          <div class="passage-lock" title="Locked"></div>
         </div>
 
         <div class="bookshelf right">
@@ -57,28 +51,25 @@
         <div class="magic-orb orb-3"></div>
       </div>
 
-      <div id="books-layer" aria-label="Enchanted books"></div>
-      <div id="hazards-layer" aria-label="Magical hazards"></div>
-      <div id="book-info" class="hidden" aria-live="polite"></div>
-      <div id="magic-banner" class="hidden" aria-live="polite">Magic Activated! The Arcane Library Awakens!</div>
+      <div id="game-play-area">
+        <p id="status-banner">Click all 5 glowing books to collect them!</p>
 
-      <div id="player" aria-label="Player character"></div>
+        <div id="books-layer" aria-label="Enchanted books"></div>
 
-      <section id="arrangement-panel" class="hidden" aria-label="Book arrangement puzzle">
-        <h2>Arcane Book Arrangement</h2>
-        <p class="puzzle-hint">Select a book below, then click its matching elemental slot.</p>
-        <div id="puzzle-slots"></div>
-        <div id="collected-tray"></div>
-        <div class="puzzle-actions">
-          <button id="check-arrangement-btn" type="button">Check Arrangement</button>
-        </div>
-        <p id="arrangement-feedback" aria-live="polite"></p>
-      </section>
+        <section id="slots-section" aria-label="Collected book slots">
+          <p class="slots-hint">Collected Books (click a book, then click a matching slot below):</p>
+          <div id="puzzle-slots"></div>
+          <div class="puzzle-actions">
+            <button id="check-arrangement-btn" type="button" disabled>Check Arrangement</button>
+          </div>
+          <p id="arrangement-feedback" aria-live="polite"></p>
+        </section>
+      </div>
 
-      <section id="level-complete-screen" class="hidden" aria-label="Level complete">
+      <section id="level-complete-screen" class="overlay hidden" aria-label="Level complete">
         <div class="start-content">
-          <h2 class="game-title">Level 1 Complete!</h2>
-          <p class="game-subtitle">You unlocked the Secret Passage and awakened the Arcane Library.</p>
+          <h2 id="win-title" class="game-title">Level 1 Complete!</h2>
+          <p id="win-subtitle" class="game-subtitle">The Arcane Door is open! You mastered the books.</p>
           <div class="screen-actions">
             <button id="next-level-btn" type="button">Start Level 2</button>
             <button id="win-menu-btn" type="button">Main Menu</button>
@@ -86,10 +77,10 @@
         </div>
       </section>
 
-      <section id="game-over-screen" class="hidden" aria-label="Game over">
+      <section id="game-over-screen" class="overlay hidden" aria-label="Game over">
         <div class="start-content">
           <h2 class="game-title">Game Over</h2>
-          <p id="game-over-reason" class="game-subtitle">The arcane hazards overwhelmed you.</p>
+          <p id="game-over-reason" class="game-subtitle">Time's up! Try again.</p>
           <div class="screen-actions">
             <button id="restart-level-btn" type="button">Restart</button>
             <button id="main-menu-btn" type="button">Main Menu</button>
@@ -97,10 +88,10 @@
         </div>
       </section>
 
-      <section id="start-screen" aria-label="Start screen">
+      <section id="start-screen" class="overlay" aria-label="Start screen">
         <div class="start-content">
           <h2 class="game-title">Magic Library</h2>
-          <p class="game-subtitle">Uncover the hidden tomes and master the arcane.</p>
+          <p class="game-subtitle">Click the 5 enchanted books, arrange them in order, and open the Arcane Door!</p>
           <button id="start-game-btn" type="button">Start Game</button>
         </div>
       </section>
@@ -113,11 +104,11 @@
     </footer>
 
     <section id="instructions-panel" aria-label="Game instructions">
-      <h2>How to Play</h2>
+      <h2>How to Play (Mouse-Click Controls)</h2>
       <ul>
-        <li><strong>Controls:</strong> Use <code>Arrow Keys</code> or <code>W A S D</code> to move around the library.</li>
-        <li><strong>Goal:</strong> Collect all 5 enchanted books, arrange them in order, and enter the Secret Passage.</li>
-        <li><strong>Arranging Books:</strong> Click a collected book in the tray, then click its matching elemental slot (Fire, Ice, Arcane, Nature, Shadow) and press <strong>Check Arrangement</strong>.</li>
+        <li><strong>Step 1 – Collect:</strong> Click all <strong>5 colourful enchanted books</strong> on the screen.</li>
+        <li><strong>Step 2 – Arrange:</strong> Click a collected book, then click its matching <strong>elemental slot</strong> (1 to 5).</li>
+        <li><strong>Step 3 – Open the Door:</strong> Click <strong>Check Arrangement</strong>. When all 5 match, the <strong>Arcane Door</strong> opens automatically!</li>
       </ul>
     </section>
   </div>

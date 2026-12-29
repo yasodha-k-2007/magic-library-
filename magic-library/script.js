@@ -1,134 +1,62 @@
-// Magic Library - Game Structure
+// Magic Library - Beginner-Friendly Mouse-Click Edition
 document.addEventListener('DOMContentLoaded', () => {
   const gameContainer = document.getElementById('game-container');
   const startScreen = document.getElementById('start-screen');
+  const levelCompleteScreen = document.getElementById('level-complete-screen');
+  const gameOverScreen = document.getElementById('game-over-screen');
   const startGameBtn = document.getElementById('start-game-btn');
   const startBtn = document.getElementById('start-btn');
   const resetBtn = document.getElementById('reset-btn');
   const muteBtn = document.getElementById('mute-btn');
-  const playerEl = document.getElementById('player');
+  const nextLevelBtn = document.getElementById('next-level-btn');
+  const winMenuBtn = document.getElementById('win-menu-btn');
+  const restartLevelBtn = document.getElementById('restart-level-btn');
+  const mainMenuBtn = document.getElementById('main-menu-btn');
+
   const booksLayer = document.getElementById('books-layer');
-  const hazardsLayer = document.getElementById('hazards-layer');
-  const bookInfoEl = document.getElementById('book-info');
+  const puzzleSlotsEl = document.getElementById('puzzle-slots');
+  const checkArrangementBtn = document.getElementById('check-arrangement-btn');
+  const arrangementFeedbackEl = document.getElementById('arrangement-feedback');
+  const statusBannerEl = document.getElementById('status-banner');
+  const arcaneDoorEl = document.getElementById('arcane-door');
+
   const healthEl = document.getElementById('health');
   const healthFillEl = document.getElementById('health-fill');
   const timerEl = document.getElementById('timer');
   const booksCountEl = document.getElementById('books-count');
-  const arrangementPanel = document.getElementById('arrangement-panel');
-  const puzzleSlotsEl = document.getElementById('puzzle-slots');
-  const collectedTrayEl = document.getElementById('collected-tray');
-  const checkArrangementBtn = document.getElementById('check-arrangement-btn');
-  const arrangementFeedbackEl = document.getElementById('arrangement-feedback');
-  const magicBannerEl = document.getElementById('magic-banner');
-  const secretPassageEl = document.getElementById('secret-passage');
-  const levelCompleteScreen = document.getElementById('level-complete-screen');
-  const nextLevelBtn = document.getElementById('next-level-btn');
-  const winMenuBtn = document.getElementById('win-menu-btn');
-  const gameOverScreen = document.getElementById('game-over-screen');
-  const gameOverReasonEl = document.getElementById('game-over-reason');
-  const restartLevelBtn = document.getElementById('restart-level-btn');
-  const mainMenuBtn = document.getElementById('main-menu-btn');
   const scoreEl = document.getElementById('score');
   const levelEl = document.getElementById('level');
+  const winTitleEl = document.getElementById('win-title');
+  const winSubtitleEl = document.getElementById('win-subtitle');
+  const gameOverReasonEl = document.getElementById('game-over-reason');
 
-  if (!gameContainer || !playerEl) {
-    console.error('Game container or player element not found');
-    return;
-  }
-
-  const BOOK_CATALOG = [
-    {
-      id: 'embers',
-      title: 'Tome of Embers',
-      element: 'Fire Magic',
-      color: '#f97316',
-      description: 'Radiates warm arcane sparks.',
-      xRatio: 0.22,
-      yRatio: 0.25,
-    },
-    {
-      id: 'frost',
-      title: 'Frostbound Grimoire',
-      element: 'Ice Magic',
-      color: '#38bdf8',
-      description: 'Pages hum with winter frost.',
-      xRatio: 0.76,
-      yRatio: 0.25,
-    },
-    {
-      id: 'astral',
-      title: 'Astral Codex',
-      element: 'Arcane Magic',
-      color: '#c084fc',
-      description: 'Maps forgotten starlight.',
-      xRatio: 0.5,
-      yRatio: 0.18,
-    },
-    {
-      id: 'verdant',
-      title: 'Verdant Almanac',
-      element: 'Nature Magic',
-      color: '#4ade80',
-      description: 'Whispers of ancient roots.',
-      xRatio: 0.24,
-      yRatio: 0.75,
-    },
-    {
-      id: 'shadow',
-      title: 'Shadow Ledger',
-      element: 'Shadow Magic',
-      color: '#a78bfa',
-      description: 'Ink shifts when unobserved.',
-      xRatio: 0.74,
-      yRatio: 0.75,
-    },
+  const BOOKS = [
+    { id: 'embers', title: 'Tome of Embers', element: '1. Fire', color: '#ea580c' },
+    { id: 'frost', title: 'Frost Grimoire', element: '2. Ice', color: '#0284c7' },
+    { id: 'astral', title: 'Astral Codex', element: '3. Arcane', color: '#9333ea' },
+    { id: 'verdant', title: 'Verdant Book', element: '4. Nature', color: '#16a34a' },
+    { id: 'shadow', title: 'Shadow Ledger', element: '5. Shadow', color: '#4f46e5' },
   ];
 
-  const LEVEL_2_EXTRA_BOOKS = [
-    {
-      id: 'chrono',
-      title: 'Chrono Scroll',
-      element: 'Time Magic',
-      color: '#facc15',
-      description: 'Ticks with echoes of the past.',
-      xRatio: 0.38,
-      yRatio: 0.45,
-    },
-    {
-      id: 'storm',
-      title: 'Storm Grimoire',
-      element: 'Storm Magic',
-      color: '#22d3ee',
-      description: 'Crackles with bound lightning.',
-      xRatio: 0.62,
-      yRatio: 0.45,
-    },
-  ];
-
-  function getActiveCatalog() {
-    return currentLevel >= 2 ? [...BOOK_CATALOG, ...LEVEL_2_EXTRA_BOOKS] : BOOK_CATALOG;
-  }
-
-  let spawnedBooks = [];
-  let spawnedHazards = [];
-  let collectedCount = 0;
+  let currentLevel = 1;
   let score = 0;
   let health = 3;
-  let invulnerableUntil = 0;
   let timeLeft = 60;
   let countdownTimer = null;
-  let currentLevel = 1;
-  let level2Unlocked = false;
+  let isPlaying = false;
+
+  let collectedIds = new Set();
   let selectedBookId = null;
   let slotPlacements = {};
+
   let soundEnabled = true;
   let audioCtx = null;
   let bgMusicTimer = null;
 
   function getAudioContext() {
     if (!audioCtx) {
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (AudioContextClass) audioCtx = new AudioContextClass();
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) audioCtx = new AudioCtx();
     }
     if (audioCtx && audioCtx.state === 'suspended') {
       audioCtx.resume();
@@ -136,7 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return audioCtx;
   }
 
-  function playTone(freq, duration = 0.18, type = 'sine', volume = 0.08) {
+  function playTone(freq, duration = 0.16, type = 'sine', volume = 0.08) {
     if (!soundEnabled) return;
     const ctx = getAudioContext();
     if (!ctx) return;
@@ -160,8 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function playMagicSound() {
-    const notes = [523.25, 659.25, 783.99, 1046.5];
-    notes.forEach((n, i) => {
+    [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
       setTimeout(() => playTone(n, 0.25, 'sine', 0.1), i * 90);
     });
   }
@@ -172,10 +99,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const melody = [261.63, 329.63, 392.0, 329.63];
     let step = 0;
     bgMusicTimer = setInterval(() => {
-      if (!soundEnabled) return;
-      playTone(melody[step % melody.length], 0.45, 'sine', 0.03);
+      if (!soundEnabled || !isPlaying) return;
+      playTone(melody[step % melody.length], 0.45, 'sine', 0.025);
       step += 1;
-    }, 650);
+    }, 700);
   }
 
   function stopBgMusic() {
@@ -185,170 +112,176 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  const keys = new Set();
-  const player = {
-    x: 0,
-    y: 0,
-    width: 36,
-    height: 44,
-    speed: 4,
-    active: false,
-  };
-
-  function centerPlayer() {
-    player.x = (gameContainer.clientWidth - player.width) / 2;
-    player.y = (gameContainer.clientHeight - player.height) / 2;
-    renderPlayer();
-  }
-
-  function renderPlayer() {
-    playerEl.style.transform = `translate(${player.x}px, ${player.y}px)`;
-  }
-
-  function rectsOverlap(a, b) {
-    return (
-      a.x < b.x + b.width &&
-      a.x + a.width > b.x &&
-      a.y < b.y + b.height &&
-      a.y + a.height > b.y
-    );
-  }
-
-  function getObstacles() {
-    const containerRect = gameContainer.getBoundingClientRect();
-    const obstacles = [];
-    const selectors = [
-      { sel: '.bookshelf.left', label: 'Left Bookshelf', message: 'Ancient leather-bound volumes line the shelves.' },
-      { sel: '.bookshelf.right', label: 'Right Bookshelf', message: 'Glowing scrolls and arcane tomes rest here.' },
-      { sel: '.library-door', label: 'Arcane Door', message: 'Sealed by magic. Collect and arrange all 5 books!' },
-    ];
-
-    for (const item of selectors) {
-      const el = gameContainer.querySelector(item.sel);
-      if (!el) continue;
-      const r = el.getBoundingClientRect();
-      obstacles.push({
-        x: r.left - containerRect.left,
-        y: r.top - containerRect.top,
-        width: r.width,
-        height: r.height,
-        label: item.label,
-        message: item.message,
-      });
-    }
-    return obstacles;
-  }
-
-  function spawnBooks() {
-    if (!booksLayer) return;
-    clearBooks();
-
-    const width = gameContainer.clientWidth;
-    const height = gameContainer.clientHeight;
-
-    spawnedBooks = getActiveCatalog().map((book) => {
-      const el = document.createElement('div');
-      el.className = 'enchanted-book';
-      el.style.backgroundColor = book.color;
-      el.style.color = book.color;
-
-      const x = Math.round(width * book.xRatio - 15);
-      const y = Math.round(height * book.yRatio - 18);
-      el.style.left = `${x}px`;
-      el.style.top = `${y}px`;
-
-      booksLayer.appendChild(el);
-      return { ...book, x, y, width: 30, height: 36, collected: false, el };
-    });
-  }
-
   function updateHud() {
-    if (healthEl) {
-      healthEl.textContent = `Health: ${health}`;
-    }
-    if (healthFillEl) {
-      healthFillEl.style.width = `${(health / 3) * 100}%`;
-    }
-    if (timerEl) {
-      timerEl.textContent = `Time: ${timeLeft}s`;
-    }
-    if (booksCountEl) {
-      booksCountEl.textContent = `Books: ${collectedCount} / ${getActiveCatalog().length}`;
-    }
-    if (scoreEl) {
-      scoreEl.textContent = `Score: ${score}`;
-    }
-    if (levelEl) {
-      levelEl.textContent = `Level: ${currentLevel}`;
-    }
+    if (healthEl) healthEl.textContent = `Health: ${health}`;
+    if (healthFillEl) healthFillEl.style.width = `${(health / 3) * 100}%`;
+    if (timerEl) timerEl.textContent = `Time: ${timeLeft}s`;
+    if (booksCountEl) booksCountEl.textContent = `Books: ${collectedIds.size} / ${BOOKS.length}`;
+    if (scoreEl) scoreEl.textContent = `Score: ${score}`;
+    if (levelEl) levelEl.textContent = `Level: ${currentLevel}`;
   }
 
-  function spawnHazards() {
-    if (!hazardsLayer) return;
-    clearHazards();
-    if (currentLevel < 2) return;
+  function getSlotOrder() {
+    return currentLevel === 1 ? BOOKS : [BOOKS[2], BOOKS[0], BOOKS[4], BOOKS[1], BOOKS[3]];
+  }
 
-    const width = gameContainer.clientWidth;
-    const height = gameContainer.clientHeight;
-    const configs = [
-      { x: width * 0.3, y: height * 0.35, vx: 2.4, vy: 1.6 },
-      { x: width * 0.65, y: height * 0.6, vx: -2.2, vy: 1.8 },
-    ];
+  function renderBooks() {
+    if (!booksLayer) return;
+    booksLayer.innerHTML = '';
 
-    spawnedHazards = configs.map((cfg) => {
-      const el = document.createElement('div');
-      el.className = 'magic-hazard';
-      hazardsLayer.appendChild(el);
-      return { ...cfg, width: 26, height: 26, el };
+    BOOKS.forEach((book) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'enchanted-book';
+      btn.style.backgroundColor = book.color;
+      const isCollected = collectedIds.has(book.id);
+
+      if (isCollected) {
+        btn.classList.add('collected');
+        btn.textContent = `${book.title} (Collected)`;
+      } else {
+        btn.textContent = `${book.title} (${book.element})`;
+      }
+
+      if (selectedBookId === book.id) {
+        btn.classList.add('selected');
+      }
+
+      btn.addEventListener('click', () => {
+        if (!isPlaying) return;
+        if (!collectedIds.has(book.id)) {
+          collectedIds.add(book.id);
+          score += 10;
+          selectedBookId = book.id;
+          playCollectSound();
+          updateHud();
+          if (statusBannerEl) {
+            statusBannerEl.textContent =
+              collectedIds.size === BOOKS.length
+                ? 'All 5 books collected! Place each book in its matching slot.'
+                : `Collected ${book.title}! Click a slot below or collect the remaining books.`;
+          }
+        } else {
+          selectedBookId = selectedBookId === book.id ? null : book.id;
+        }
+        renderBooks();
+        renderSlots();
+      });
+
+      booksLayer.appendChild(btn);
     });
   }
 
-  function clearHazards() {
-    if (hazardsLayer) hazardsLayer.innerHTML = '';
-    spawnedHazards = [];
+  function renderSlots() {
+    if (!puzzleSlotsEl) return;
+    puzzleSlotsEl.innerHTML = '';
+
+    const slotOrder = getSlotOrder();
+    slotOrder.forEach((expected) => {
+      const slotBtn = document.createElement('button');
+      slotBtn.type = 'button';
+      slotBtn.className = 'puzzle-slot';
+
+      const placedId = slotPlacements[expected.id];
+      const placedBook = BOOKS.find((b) => b.id === placedId);
+
+      if (placedBook) {
+        slotBtn.classList.add('filled');
+        slotBtn.innerHTML = `<strong>${placedBook.title}</strong><span>${expected.element}</span>`;
+      } else {
+        slotBtn.innerHTML = `<span>Slot:</span><strong>${expected.element}</strong>`;
+      }
+
+      slotBtn.addEventListener('click', () => {
+        if (!isPlaying) return;
+        if (selectedBookId) {
+          // Remove from any previous slot so each book is placed once
+          Object.keys(slotPlacements).forEach((key) => {
+            if (slotPlacements[key] === selectedBookId) {
+              delete slotPlacements[key];
+            }
+          });
+          slotPlacements[expected.id] = selectedBookId;
+          selectedBookId = null;
+          renderBooks();
+          renderSlots();
+        } else if (placedId) {
+          delete slotPlacements[expected.id];
+          renderSlots();
+        }
+      });
+
+      puzzleSlotsEl.appendChild(slotBtn);
+    });
+
+    if (checkArrangementBtn) {
+      checkArrangementBtn.disabled = Object.keys(slotPlacements).length < BOOKS.length;
+    }
   }
 
-  function updateHazards() {
-    if (!player.active || spawnedHazards.length === 0) return;
+  function checkArrangement() {
+    if (!isPlaying || !puzzleSlotsEl) return;
+    const slotOrder = getSlotOrder();
+    const slotButtons = puzzleSlotsEl.querySelectorAll('.puzzle-slot');
+    let allCorrect = true;
 
-    const maxX = gameContainer.clientWidth - 26;
-    const maxY = gameContainer.clientHeight - 26;
-    const now = Date.now();
+    slotOrder.forEach((expected, index) => {
+      const isCorrect = slotPlacements[expected.id] === expected.id;
+      slotButtons[index].classList.remove('correct', 'wrong');
+      slotButtons[index].classList.add(isCorrect ? 'correct' : 'wrong');
+      if (!isCorrect) allCorrect = false;
+    });
 
-    for (const h of spawnedHazards) {
-      h.x += h.vx;
-      h.y += h.vy;
-      if (h.x <= 0 || h.x >= maxX) h.vx *= -1;
-      if (h.y <= 0 || h.y >= maxY) h.vy *= -1;
-      h.x = Math.max(0, Math.min(maxX, h.x));
-      h.y = Math.max(0, Math.min(maxY, h.y));
-      h.el.style.transform = `translate(${h.x}px, ${h.y}px)`;
+    if (allCorrect) {
+      isPlaying = false;
+      stopCountdown();
+      score += 50;
+      updateHud();
+      playMagicSound();
+      gameContainer?.classList.add('magic-active');
+      arcaneDoorEl?.classList.add('open');
+      if (arrangementFeedbackEl) {
+        arrangementFeedbackEl.textContent = 'Arcane Door Open! All 5 books are in harmony!';
+      }
 
-      if (now > invulnerableUntil && rectsOverlap(player, h)) {
-        health = Math.max(0, health - 1);
-        invulnerableUntil = now + 1000;
-        updateHud();
-        playTone(160, 0.25, 'sawtooth', 0.12);
-        playerEl.classList.add('hit');
-        setTimeout(() => playerEl.classList.remove('hit'), 400);
-
-        if (health <= 0) {
-          showGameOver('You ran out of health from the arcane hazards!');
+      setTimeout(() => {
+        if (winTitleEl) {
+          winTitleEl.textContent = currentLevel === 1 ? 'Level 1 Complete!' : 'Level 2 Complete!';
         }
+        if (winSubtitleEl) {
+          winSubtitleEl.textContent =
+            currentLevel === 1
+              ? 'The Arcane Door opened! Ready for Level 2?'
+              : 'You mastered both levels of the Magic Library!';
+        }
+        if (nextLevelBtn) {
+          nextLevelBtn.textContent = currentLevel === 1 ? 'Start Level 2' : 'Play Again';
+        }
+        levelCompleteScreen?.classList.remove('hidden');
+      }, 900);
+    } else {
+      health = Math.max(0, health - 1);
+      updateHud();
+      playTone(180, 0.22, 'sawtooth', 0.1);
+      if (arrangementFeedbackEl) {
+        arrangementFeedbackEl.textContent = 'Some books are in the wrong slot. Check the highlighted slots!';
+      }
+      if (health <= 0) {
+        showGameOver('You ran out of health! Try arranging carefully.');
       }
     }
   }
 
   function startCountdown() {
     stopCountdown();
-    timeLeft = currentLevel >= 2 ? 75 : 60;
+    timeLeft = currentLevel === 1 ? 60 : 45;
     updateHud();
     countdownTimer = setInterval(() => {
-      if (!player.active) return;
+      if (!isPlaying) return;
       timeLeft = Math.max(0, timeLeft - 1);
       updateHud();
       if (timeLeft <= 0) {
-        showGameOver("Time's up! The library's magic faded.");
+        showGameOver("Time's up! Try again.");
       }
     }, 1000);
   }
@@ -360,367 +293,74 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  function clearBooks() {
-    if (booksLayer) {
-      booksLayer.innerHTML = '';
-    }
-    spawnedBooks = [];
-    if (bookInfoEl) {
-      bookInfoEl.classList.add('hidden');
-      bookInfoEl.innerHTML = '';
-    }
-  }
-
-  function checkBookIdentification() {
-    if (!bookInfoEl) return;
-
-    let identified = null;
-    const pad = 12;
-
-    for (const book of spawnedBooks) {
-      if (book.collected) continue;
-
-      const isTouching =
-        player.x < book.x + book.width &&
-        player.x + player.width > book.x &&
-        player.y < book.y + book.height &&
-        player.y + player.height > book.y;
-
-      if (isTouching) {
-        book.collected = true;
-        book.el.classList.add('collected');
-        collectedCount += 1;
-        score += 10;
-        updateHud();
-        playCollectSound();
-        identified = { ...book, justCollected: true };
-        if (collectedCount === getActiveCatalog().length) {
-          openArrangementPuzzle();
-        }
-        continue;
-      }
-
-      const isNear =
-        player.x < book.x + book.width + pad &&
-        player.x + player.width + pad > book.x &&
-        player.y < book.y + book.height + pad &&
-        player.y + player.height + pad > book.y;
-
-      book.el.classList.toggle('nearby', isNear);
-      if (isNear && !identified) {
-        identified = book;
-      }
-    }
-
-    if (identified) {
-      const prefix = identified.justCollected ? 'Collected: ' : '';
-      bookInfoEl.innerHTML = `
-        <div class="book-title">${prefix}${identified.title} (${identified.element})</div>
-        <div class="book-meta">${identified.description}</div>
-      `;
-      bookInfoEl.classList.remove('hidden');
-      return true;
-    }
-    bookInfoEl.classList.add('hidden');
-    return false;
-  }
-
-  let animationFrameId = null;
-
-  function updatePlayer() {
-    if (!player.active) return;
-
-    let dx = 0;
-    let dy = 0;
-
-    if (keys.has('ArrowUp') || keys.has('KeyW')) dy -= 1;
-    if (keys.has('ArrowDown') || keys.has('KeyS')) dy += 1;
-    if (keys.has('ArrowLeft') || keys.has('KeyA')) dx -= 1;
-    if (keys.has('ArrowRight') || keys.has('KeyD')) dx += 1;
-
-    if (dx !== 0 || dy !== 0) {
-      if (dx !== 0 && dy !== 0) {
-        dx *= Math.SQRT1_2;
-        dy *= Math.SQRT1_2;
-      }
-
-      const maxX = gameContainer.clientWidth - player.width;
-      const maxY = gameContainer.clientHeight - player.height;
-      const obstacles = getObstacles();
-      let bumpedObstacle = null;
-
-      const nextX = Math.max(0, Math.min(maxX, player.x + dx * player.speed));
-      const boxX = { x: nextX, y: player.y, width: player.width, height: player.height };
-      const hitX = obstacles.find((obs) => rectsOverlap(boxX, obs));
-      if (!hitX) {
-        player.x = nextX;
-      } else {
-        bumpedObstacle = hitX;
-      }
-
-      const nextY = Math.max(0, Math.min(maxY, player.y + dy * player.speed));
-      const boxY = { x: player.x, y: nextY, width: player.width, height: player.height };
-      const hitY = obstacles.find((obs) => rectsOverlap(boxY, obs));
-      if (!hitY) {
-        player.y = nextY;
-      } else {
-        bumpedObstacle = bumpedObstacle || hitY;
-      }
-
-      renderPlayer();
-      updateHazards();
-      checkPassageEntry();
-      const bookShown = checkBookIdentification();
-      if (!bookShown && bumpedObstacle && bookInfoEl) {
-        bookInfoEl.innerHTML = `
-          <div class="book-title">${bumpedObstacle.label}</div>
-          <div class="book-meta">${bumpedObstacle.message}</div>
-        `;
-        bookInfoEl.classList.remove('hidden');
-      }
-    } else {
-      updateHazards();
-    }
-
-    animationFrameId = requestAnimationFrame(updatePlayer);
-  }
-
-  function openArrangementPuzzle() {
-    if (!arrangementPanel) return;
-    player.active = false;
-    selectedBookId = null;
-    slotPlacements = {};
-    if (arrangementFeedbackEl) arrangementFeedbackEl.textContent = '';
-    renderPuzzle();
-    arrangementPanel.classList.remove('hidden');
-  }
-
-  function renderPuzzle() {
-    if (!puzzleSlotsEl || !collectedTrayEl) return;
-
-    const catalog = getActiveCatalog();
-    puzzleSlotsEl.innerHTML = '';
-    catalog.forEach((expected) => {
-      const slotBtn = document.createElement('button');
-      slotBtn.type = 'button';
-      slotBtn.className = 'puzzle-slot';
-      const placedId = slotPlacements[expected.id];
-      const placedBook = catalog.find((b) => b.id === placedId);
-
-      if (placedBook) {
-        slotBtn.classList.add('filled');
-        slotBtn.innerHTML = `<strong>${placedBook.title}</strong><span>${expected.element}</span>`;
-      } else {
-        slotBtn.innerHTML = `<span>Slot:</span><strong>${expected.element}</strong>`;
-      }
-
-      slotBtn.addEventListener('click', () => {
-        if (selectedBookId) {
-          slotPlacements[expected.id] = selectedBookId;
-          selectedBookId = null;
-          renderPuzzle();
-        } else if (placedId) {
-          delete slotPlacements[expected.id];
-          renderPuzzle();
-        }
-      });
-
-      puzzleSlotsEl.appendChild(slotBtn);
-    });
-
-    const placedIds = new Set(Object.values(slotPlacements));
-    const trayBooks = [...catalog].reverse().filter((b) => !placedIds.has(b.id));
-
-    collectedTrayEl.innerHTML = '';
-    trayBooks.forEach((book) => {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'tray-book';
-      if (selectedBookId === book.id) btn.classList.add('selected');
-      btn.style.backgroundColor = book.color;
-      btn.textContent = book.title;
-      btn.addEventListener('click', () => {
-        selectedBookId = selectedBookId === book.id ? null : book.id;
-        renderPuzzle();
-      });
-      collectedTrayEl.appendChild(btn);
-    });
-  }
-
-  function checkArrangement() {
-    if (!puzzleSlotsEl || !arrangementFeedbackEl) return;
-
-    const catalog = getActiveCatalog();
-    const slotButtons = puzzleSlotsEl.querySelectorAll('.puzzle-slot');
-    let allCorrect = true;
-
-    catalog.forEach((expected, index) => {
-      const slotBtn = slotButtons[index];
-      const isCorrect = slotPlacements[expected.id] === expected.id;
-      slotBtn.classList.remove('correct', 'wrong');
-      slotBtn.classList.add(isCorrect ? 'correct' : 'wrong');
-      if (!isCorrect) allCorrect = false;
-    });
-
-    if (allCorrect) {
-      score += 50;
-      updateHud();
-      activateMagic();
-      arrangementFeedbackEl.textContent = 'Magic Activated! The Secret Passage is open!';
-      setTimeout(() => {
-        if (arrangementPanel) arrangementPanel.classList.add('hidden');
-        player.active = true;
-        animationFrameId = requestAnimationFrame(updatePlayer);
-      }, 1400);
-    } else {
-      arrangementFeedbackEl.textContent = 'Some books are out of place. Try again!';
-    }
-  }
-
-  function checkPassageEntry() {
-    if (!secretPassageEl || !secretPassageEl.classList.contains('unlocked')) return;
-
-    const containerRect = gameContainer.getBoundingClientRect();
-    const r = secretPassageEl.getBoundingClientRect();
-    const passageBox = {
-      x: r.left - containerRect.left,
-      y: r.top - containerRect.top,
-      width: r.width,
-      height: r.height,
-    };
-
-    if (rectsOverlap(player, passageBox)) {
-      player.active = false;
-      stopCountdown();
-      level2Unlocked = true;
-      if (magicBannerEl) {
-        magicBannerEl.textContent = `Level ${currentLevel} Complete!`;
-        magicBannerEl.classList.remove('hidden');
-      }
-      if (levelCompleteScreen) {
-        const titleEl = levelCompleteScreen.querySelector('.game-title');
-        const subEl = levelCompleteScreen.querySelector('.game-subtitle');
-        if (currentLevel >= 2) {
-          if (titleEl) titleEl.textContent = 'Level 2 Complete!';
-          if (subEl) subEl.textContent = 'You conquered the Arcane Hazards and mastered the Magic Library!';
-          if (nextLevelBtn) nextLevelBtn.textContent = 'Play Again';
-        } else {
-          if (titleEl) titleEl.textContent = 'Level 1 Complete!';
-          if (subEl) subEl.textContent = 'You unlocked the Secret Passage and awakened the Arcane Library.';
-          if (nextLevelBtn) nextLevelBtn.textContent = 'Start Level 2';
-        }
-        levelCompleteScreen.classList.remove('hidden');
-      }
-    }
-  }
-
-  function activateMagic() {
-    gameContainer.classList.add('magic-active');
-    playMagicSound();
-    if (magicBannerEl) {
-      magicBannerEl.classList.remove('hidden');
-    }
-    if (secretPassageEl) {
-      secretPassageEl.classList.remove('locked');
-      secretPassageEl.classList.add('unlocked');
-    }
-  }
-
-  function deactivateMagic() {
-    gameContainer.classList.remove('magic-active');
-    if (magicBannerEl) {
-      magicBannerEl.classList.add('hidden');
-    }
-    if (secretPassageEl) {
-      secretPassageEl.classList.remove('unlocked');
-      secretPassageEl.classList.add('locked');
-    }
-  }
-
   function showGameOver(reason) {
-    player.active = false;
+    isPlaying = false;
     stopCountdown();
     stopBgMusic();
     if (gameOverReasonEl) gameOverReasonEl.textContent = reason;
-    if (gameOverScreen) gameOverScreen.classList.remove('hidden');
+    gameOverScreen?.classList.remove('hidden');
   }
 
   function startGame() {
-    if (startScreen) {
-      startScreen.classList.add('hidden');
-    }
-    if (arrangementPanel) {
-      arrangementPanel.classList.add('hidden');
-    }
-    if (levelCompleteScreen) {
-      levelCompleteScreen.classList.add('hidden');
-    }
-    if (gameOverScreen) {
-      gameOverScreen.classList.add('hidden');
-    }
-    deactivateMagic();
-    if (animationFrameId) {
-      cancelAnimationFrame(animationFrameId);
-    }
-    player.active = true;
-    playerEl.classList.add('active');
-    collectedCount = 0;
-    score = 0;
+    isPlaying = true;
+    collectedIds = new Set();
+    selectedBookId = null;
+    slotPlacements = {};
     health = 3;
-    invulnerableUntil = 0;
-    updateHud();
-    spawnBooks();
-    spawnHazards();
-    centerPlayer();
-    checkBookIdentification();
-    startBgMusic();
+    if (currentLevel === 1) score = 0;
+
+    startScreen?.classList.add('hidden');
+    levelCompleteScreen?.classList.add('hidden');
+    gameOverScreen?.classList.add('hidden');
+    gameContainer?.classList.remove('magic-active');
+    arcaneDoorEl?.classList.remove('open');
+
+    if (arrangementFeedbackEl) arrangementFeedbackEl.textContent = '';
+    if (statusBannerEl) {
+      statusBannerEl.textContent = `Level ${currentLevel}: Click all 5 glowing books to collect them!`;
+    }
+
+    renderBooks();
+    renderSlots();
     startCountdown();
-    animationFrameId = requestAnimationFrame(updatePlayer);
+    startBgMusic();
   }
 
-  function resetGame() {
-    player.active = false;
-    if (animationFrameId) {
-      cancelAnimationFrame(animationFrameId);
-      animationFrameId = null;
-    }
-    keys.clear();
-    stopBgMusic();
+  function resetToMenu() {
+    isPlaying = false;
     stopCountdown();
+    stopBgMusic();
     currentLevel = 1;
-    level2Unlocked = false;
-    collectedCount = 0;
     score = 0;
     health = 3;
     timeLeft = 60;
+    collectedIds = new Set();
+    selectedBookId = null;
+    slotPlacements = {};
+
+    gameContainer?.classList.remove('magic-active');
+    arcaneDoorEl?.classList.remove('open');
+    levelCompleteScreen?.classList.add('hidden');
+    gameOverScreen?.classList.add('hidden');
+    startScreen?.classList.remove('hidden');
+
+    if (arrangementFeedbackEl) arrangementFeedbackEl.textContent = '';
     updateHud();
-    clearBooks();
-    clearHazards();
-    if (arrangementPanel) {
-      arrangementPanel.classList.add('hidden');
-    }
-    if (levelCompleteScreen) {
-      levelCompleteScreen.classList.add('hidden');
-    }
-    if (gameOverScreen) {
-      gameOverScreen.classList.add('hidden');
-    }
-    deactivateMagic();
-    playerEl.classList.remove('active');
-    if (startScreen) {
-      startScreen.classList.remove('hidden');
-    }
+    renderBooks();
+    renderSlots();
   }
 
-  window.addEventListener('keydown', (e) => {
-    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
-      e.preventDefault();
-    }
-    keys.add(e.code);
-  });
+  startGameBtn?.addEventListener('click', startGame);
+  startBtn?.addEventListener('click', startGame);
+  resetBtn?.addEventListener('click', resetToMenu);
+  restartLevelBtn?.addEventListener('click', startGame);
+  mainMenuBtn?.addEventListener('click', resetToMenu);
+  winMenuBtn?.addEventListener('click', resetToMenu);
+  checkArrangementBtn?.addEventListener('click', checkArrangement);
 
-  window.addEventListener('keyup', (e) => {
-    keys.delete(e.code);
+  nextLevelBtn?.addEventListener('click', () => {
+    currentLevel = currentLevel === 1 ? 2 : 1;
+    startGame();
   });
 
   muteBtn?.addEventListener('click', () => {
@@ -728,26 +368,12 @@ document.addEventListener('DOMContentLoaded', () => {
     muteBtn.textContent = soundEnabled ? 'Sound: On' : 'Sound: Off';
     if (!soundEnabled) {
       stopBgMusic();
-    } else if (player.active) {
+    } else if (isPlaying) {
       startBgMusic();
     }
   });
-  restartLevelBtn?.addEventListener('click', startGame);
-  mainMenuBtn?.addEventListener('click', resetGame);
-  winMenuBtn?.addEventListener('click', resetGame);
-  nextLevelBtn?.addEventListener('click', () => {
-    if (currentLevel >= 2) {
-      currentLevel = 1;
-      level2Unlocked = false;
-      startGame();
-      return;
-    }
-    if (!level2Unlocked) return;
-    currentLevel = 2;
-    startGame();
-  });
-  checkArrangementBtn?.addEventListener('click', checkArrangement);
-  startGameBtn?.addEventListener('click', startGame);
-  startBtn?.addEventListener('click', startGame);
-  resetBtn?.addEventListener('click', resetGame);
+
+  updateHud();
+  renderBooks();
+  renderSlots();
 });
