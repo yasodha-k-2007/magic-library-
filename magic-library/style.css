@@ -201,6 +201,37 @@ body {
   }
 }
 
+#player {
+  position: absolute;
+  width: 36px;
+  height: 44px;
+  z-index: 5;
+  left: 0;
+  top: 0;
+  border-radius: 18px 18px 10px 10px;
+  background: linear-gradient(180deg, #a855f7 0%, #5b21b6 65%, #3b0764 100%);
+  border: 2px solid #e9d5ff;
+  box-shadow: 0 0 16px rgba(168, 85, 247, 0.75);
+  display: none;
+}
+
+#player.active {
+  display: block;
+}
+
+#player::before {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 14px solid transparent;
+  border-right: 14px solid transparent;
+  border-bottom: 16px solid #7c3aed;
+}
+
 #start-screen.hidden {
   display: none;
 }
