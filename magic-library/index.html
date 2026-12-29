@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Magic Library</title>
+  <title>Magic Library - 2D Puzzle Adventure</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -25,62 +25,50 @@
     </header>
 
     <main id="game-container" aria-label="Game area">
-      <div id="library-scene" aria-hidden="true">
-        <div class="library-wall"></div>
+      <canvas id="game-canvas" width="780" height="440"></canvas>
+      <div id="status-banner" aria-live="polite">Level 1: Forgotten Library — Collect all 5 enchanted books!</div>
 
-        <div class="bookshelf left">
-          <div class="shelf"></div>
-          <div class="shelf"></div>
-          <div class="shelf"></div>
-        </div>
-
-        <div id="arcane-door" class="library-door" aria-label="Arcane Door">
-          <div class="door-panel left-panel"></div>
-          <div class="door-panel right-panel"></div>
-          <div class="door-rune"></div>
-        </div>
-
-        <div class="bookshelf right">
-          <div class="shelf"></div>
-          <div class="shelf"></div>
-          <div class="shelf"></div>
-        </div>
-
-        <div class="magic-orb orb-1"></div>
-        <div class="magic-orb orb-2"></div>
-        <div class="magic-orb orb-3"></div>
-      </div>
-
-      <div id="game-play-area">
-        <p id="status-banner">Click all 5 glowing books to collect them!</p>
-
-        <div id="books-layer" aria-label="Enchanted books"></div>
-
-        <section id="slots-section" aria-label="Collected book slots">
-          <p class="slots-hint">Collected Books (click a book, then click a matching slot below):</p>
+      <!-- Book Arrangement Puzzle Modal -->
+      <section id="arrangement-panel" class="overlay hidden" aria-label="Book arrangement puzzle">
+        <div class="modal-card">
+          <h2>Arcane Book Arrangement</h2>
+          <p id="puzzle-clue" class="puzzle-hint">Match each enchanted book to its elemental clue.</p>
           <div id="puzzle-slots"></div>
+          <div id="collected-tray"></div>
           <div class="puzzle-actions">
-            <button id="check-arrangement-btn" type="button" disabled>Check Arrangement</button>
+            <button id="check-arrangement-btn" type="button">Check Arrangement</button>
           </div>
           <p id="arrangement-feedback" aria-live="polite"></p>
-        </section>
-      </div>
+        </div>
+      </section>
 
+      <!-- Rune Sequence Puzzle Modal -->
+      <section id="rune-panel" class="overlay hidden" aria-label="Rune sequence puzzle">
+        <div class="modal-card">
+          <h2 id="rune-title">Arcane Rune Sequence</h2>
+          <p id="rune-instruction" class="puzzle-hint">Watch the glowing runes, then click them in the exact order!</p>
+          <div id="rune-buttons"></div>
+          <p id="rune-feedback" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <!-- Level Complete / Victory Screen -->
       <section id="level-complete-screen" class="overlay hidden" aria-label="Level complete">
         <div class="start-content">
           <h2 id="win-title" class="game-title">Level 1 Complete!</h2>
-          <p id="win-subtitle" class="game-subtitle">The Arcane Door is open! You mastered the books.</p>
+          <p id="win-subtitle" class="game-subtitle">You unlocked the Arcane Door of the Forgotten Library!</p>
           <div class="screen-actions">
-            <button id="next-level-btn" type="button">Start Level 2</button>
+            <button id="next-level-btn" type="button">Enter Level 2</button>
             <button id="win-menu-btn" type="button">Main Menu</button>
           </div>
         </div>
       </section>
 
+      <!-- Game Over Screen -->
       <section id="game-over-screen" class="overlay hidden" aria-label="Game over">
         <div class="start-content">
           <h2 class="game-title">Game Over</h2>
-          <p id="game-over-reason" class="game-subtitle">Time's up! Try again.</p>
+          <p id="game-over-reason" class="game-subtitle">The arcane traps overwhelmed you.</p>
           <div class="screen-actions">
             <button id="restart-level-btn" type="button">Restart</button>
             <button id="main-menu-btn" type="button">Main Menu</button>
@@ -88,11 +76,12 @@
         </div>
       </section>
 
+      <!-- Start Screen -->
       <section id="start-screen" class="overlay" aria-label="Start screen">
         <div class="start-content">
           <h2 class="game-title">Magic Library</h2>
-          <p class="game-subtitle">Click the 5 enchanted books, arrange them in order, and open the Arcane Door!</p>
-          <button id="start-game-btn" type="button">Start Game</button>
+          <p class="game-subtitle">Explore the Forgotten &amp; Forbidden Libraries, collect 5 enchanted books, solve rune puzzles, and unlock the Arcane Door.</p>
+          <button id="start-game-btn" type="button">Start Adventure</button>
         </div>
       </section>
     </main>
@@ -104,11 +93,11 @@
     </footer>
 
     <section id="instructions-panel" aria-label="Game instructions">
-      <h2>How to Play (Mouse-Click Controls)</h2>
+      <h2>How to Play</h2>
       <ul>
-        <li><strong>Step 1 – Collect:</strong> Click all <strong>5 colourful enchanted books</strong> on the screen.</li>
-        <li><strong>Step 2 – Arrange:</strong> Click a collected book, then click its matching <strong>elemental slot</strong> (1 to 5).</li>
-        <li><strong>Step 3 – Open the Door:</strong> Click <strong>Check Arrangement</strong>. When all 5 match, the <strong>Arcane Door</strong> opens automatically!</li>
+        <li><strong>Move:</strong> Use <code>Arrow Keys</code> / <code>W A S D</code> or <strong>click anywhere</strong> on the library floor to move.</li>
+        <li><strong>Books &amp; Abilities:</strong> Collect all 5 enchanted books. <em>Fire</em> boosts speed, <em>Ice</em> slows traps, <em>Nature</em> heals +1 Health.</li>
+        <li><strong>Puzzles &amp; Door:</strong> Arrange the books by their clues, complete the <strong>Rune Sequence</strong>, then walk into the glowing <strong>Arcane Door</strong>!</li>
       </ul>
     </section>
   </div>
