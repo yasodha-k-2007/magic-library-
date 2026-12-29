@@ -23,6 +23,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const secretPassageEl = document.getElementById('secret-passage');
   const levelCompleteScreen = document.getElementById('level-complete-screen');
   const nextLevelBtn = document.getElementById('next-level-btn');
+  const winMenuBtn = document.getElementById('win-menu-btn');
+  const gameOverScreen = document.getElementById('game-over-screen');
+  const gameOverReasonEl = document.getElementById('game-over-reason');
+  const restartLevelBtn = document.getElementById('restart-level-btn');
+  const mainMenuBtn = document.getElementById('main-menu-btn');
   const scoreEl = document.getElementById('score');
   const levelEl = document.getElementById('level');
 
@@ -328,11 +333,7 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => playerEl.classList.remove('hit'), 400);
 
         if (health <= 0) {
-          player.active = false;
-          if (magicBannerEl) {
-            magicBannerEl.textContent = 'Defeated by Arcane Hazards! Press Start or Reset.';
-            magicBannerEl.classList.remove('hidden');
-          }
+          showGameOver('You ran out of health from the arcane hazards!');
         }
       }
     }
@@ -347,12 +348,7 @@ document.addEventListener('DOMContentLoaded', () => {
       timeLeft = Math.max(0, timeLeft - 1);
       updateHud();
       if (timeLeft <= 0) {
-        stopCountdown();
-        player.active = false;
-        if (magicBannerEl) {
-          magicBannerEl.textContent = "Time's Up! Press Start or Reset.";
-          magicBannerEl.classList.remove('hidden');
-        }
+        showGameOver("Time's up! The library's magic faded.");
       }
     }, 1000);
   }
@@ -641,6 +637,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  function showGameOver(reason) {
+    player.active = false;
+    stopCountdown();
+    stopBgMusic();
+    if (gameOverReasonEl) gameOverReasonEl.textContent = reason;
+    if (gameOverScreen) gameOverScreen.classList.remove('hidden');
+  }
+
   function startGame() {
     if (startScreen) {
       startScreen.classList.add('hidden');
@@ -650,6 +654,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     if (levelCompleteScreen) {
       levelCompleteScreen.classList.add('hidden');
+    }
+    if (gameOverScreen) {
+      gameOverScreen.classList.add('hidden');
     }
     deactivateMagic();
     if (animationFrameId) {
@@ -695,6 +702,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (levelCompleteScreen) {
       levelCompleteScreen.classList.add('hidden');
     }
+    if (gameOverScreen) {
+      gameOverScreen.classList.add('hidden');
+    }
     deactivateMagic();
     playerEl.classList.remove('active');
     if (startScreen) {
@@ -722,6 +732,9 @@ document.addEventListener('DOMContentLoaded', () => {
       startBgMusic();
     }
   });
+  restartLevelBtn?.addEventListener('click', startGame);
+  mainMenuBtn?.addEventListener('click', resetGame);
+  winMenuBtn?.addEventListener('click', resetGame);
   nextLevelBtn?.addEventListener('click', () => {
     if (currentLevel >= 2) {
       currentLevel = 1;

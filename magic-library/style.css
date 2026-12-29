@@ -546,7 +546,8 @@ body {
   border-radius: 4px;
 }
 
-#level-complete-screen {
+#level-complete-screen,
+#game-over-screen {
   position: absolute;
   inset: 0;
   z-index: 12;
@@ -559,21 +560,27 @@ body {
   backdrop-filter: blur(5px);
 }
 
-#level-complete-screen.hidden {
+#level-complete-screen.hidden,
+#game-over-screen.hidden {
   display: none;
 }
 
-#next-level-btn {
+.screen-actions {
+  display: flex;
+  gap: 0.75rem;
   margin-top: 0.5rem;
-  padding: 0.8rem 2rem;
-  font-size: 1.05rem;
+}
+
+.screen-actions button {
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
   font-weight: 700;
   border: 1px solid #38bdf8;
   border-radius: 8px;
   cursor: pointer;
   background: linear-gradient(135deg, #0284c7, #7c3aed);
   color: #ffffff;
-  box-shadow: 0 0 20px rgba(56, 189, 248, 0.5);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
 }
 
 #hazards-layer {

@@ -79,7 +79,21 @@
         <div class="start-content">
           <h2 class="game-title">Level 1 Complete!</h2>
           <p class="game-subtitle">You unlocked the Secret Passage and awakened the Arcane Library.</p>
-          <button id="next-level-btn" type="button">Start Level 2</button>
+          <div class="screen-actions">
+            <button id="next-level-btn" type="button">Start Level 2</button>
+            <button id="win-menu-btn" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="game-over-screen" class="hidden" aria-label="Game over">
+        <div class="start-content">
+          <h2 class="game-title">Game Over</h2>
+          <p id="game-over-reason" class="game-subtitle">The arcane hazards overwhelmed you.</p>
+          <div class="screen-actions">
+            <button id="restart-level-btn" type="button">Restart</button>
+            <button id="main-menu-btn" type="button">Main Menu</button>
+          </div>
         </div>
       </section>
 
