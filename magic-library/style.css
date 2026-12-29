@@ -493,6 +493,35 @@ body {
   }
 }
 
+#instructions-panel {
+  background-color: #1e1e2e;
+  border: 1px solid #3b3355;
+  border-radius: 8px;
+  padding: 1rem 1.25rem;
+  font-size: 0.9rem;
+  color: #ddd6fe;
+}
+
+#instructions-panel h2 {
+  font-size: 1.05rem;
+  color: #f5d0fe;
+  margin-bottom: 0.5rem;
+}
+
+#instructions-panel ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+#instructions-panel code {
+  background: #312e4a;
+  padding: 0.1rem 0.35rem;
+  border-radius: 4px;
+}
+
 #secret-passage.unlocked .passage-lock {
   display: none;
 }

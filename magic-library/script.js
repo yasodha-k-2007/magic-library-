@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const startGameBtn = document.getElementById('start-game-btn');
   const startBtn = document.getElementById('start-btn');
   const resetBtn = document.getElementById('reset-btn');
+  const muteBtn = document.getElementById('mute-btn');
   const playerEl = document.getElementById('player');
   const booksLayer = document.getElementById('books-layer');
   const bookInfoEl = document.getElementById('book-info');
@@ -77,6 +78,69 @@ document.addEventListener('DOMContentLoaded', () => {
   let score = 0;
   let selectedBookId = null;
   let slotPlacements = {};
+  let soundEnabled = true;
+  let audioCtx = null;
+  let bgMusicTimer = null;
+
+  function getAudioContext() {
+    if (!audioCtx) {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) audioCtx = new AudioContextClass();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, duration = 0.18, type = 'sine', volume = 0.08) {
+    if (!soundEnabled) return;
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(volume, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + duration);
+  }
+
+  function playCollectSound() {
+    playTone(523.25, 0.12, 'triangle', 0.1);
+    setTimeout(() => playTone(659.25, 0.16, 'triangle', 0.1), 80);
+  }
+
+  function playMagicSound() {
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((n, i) => {
+      setTimeout(() => playTone(n, 0.25, 'sine', 0.1), i * 90);
+    });
+  }
+
+  function startBgMusic() {
+    stopBgMusic();
+    if (!soundEnabled) return;
+    const melody = [261.63, 329.63, 392.0, 329.63];
+    let step = 0;
+    bgMusicTimer = setInterval(() => {
+      if (!soundEnabled) return;
+      playTone(melody[step % melody.length], 0.45, 'sine', 0.03);
+      step += 1;
+    }, 650);
+  }
+
+  function stopBgMusic() {
+    if (bgMusicTimer) {
+      clearInterval(bgMusicTimer);
+      bgMusicTimer = null;
+    }
+  }
 
   const keys = new Set();
   const player = {
@@ -196,6 +260,7 @@ document.addEventListener('DOMContentLoaded', () => {
         collectedCount += 1;
         score += 10;
         updateHud();
+        playCollectSound();
         identified = { ...book, justCollected: true };
         if (collectedCount === BOOK_CATALOG.length) {
           openArrangementPuzzle();
@@ -398,6 +463,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function activateMagic() {
     gameContainer.classList.add('magic-active');
+    playMagicSound();
     if (magicBannerEl) {
       magicBannerEl.classList.remove('hidden');
     }
@@ -437,6 +503,7 @@ document.addEventListener('DOMContentLoaded', () => {
     spawnBooks();
     centerPlayer();
     checkBookIdentification();
+    startBgMusic();
     animationFrameId = requestAnimationFrame(updatePlayer);
   }
 
@@ -447,6 +514,7 @@ document.addEventListener('DOMContentLoaded', () => {
       animationFrameId = null;
     }
     keys.clear();
+    stopBgMusic();
     collectedCount = 0;
     score = 0;
     updateHud();
@@ -472,6 +540,15 @@ document.addEventListener('DOMContentLoaded', () => {
     keys.delete(e.code);
   });
 
+  muteBtn?.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    muteBtn.textContent = soundEnabled ? 'Sound: On' : 'Sound: Off';
+    if (!soundEnabled) {
+      stopBgMusic();
+    } else if (player.active) {
+      startBgMusic();
+    }
+  });
   checkArrangementBtn?.addEventListener('click', checkArrangement);
   startGameBtn?.addEventListener('click', startGame);
   startBtn?.addEventListener('click', startGame);
