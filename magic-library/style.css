@@ -443,6 +443,64 @@ body {
   display: none;
 }
 
+#secret-passage {
+  position: absolute;
+  bottom: 0;
+  right: 178px;
+  width: 72px;
+  height: 130px;
+  border-radius: 36px 36px 0 0;
+  border: 3px solid #4c1d95;
+  border-bottom: none;
+  background: #120d24;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transition: box-shadow 0.4s ease, border-color 0.4s ease;
+}
+
+#secret-passage.locked {
+  opacity: 0.55;
+  border-color: #3b2d54;
+}
+
+.passage-lock {
+  width: 18px;
+  height: 22px;
+  border-radius: 4px;
+  background: #64748b;
+  border: 2px solid #cbd5e1;
+  position: relative;
+  z-index: 2;
+}
+
+#secret-passage.unlocked {
+  opacity: 1;
+  border-color: #38bdf8;
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.7);
+}
+
+#secret-passage.unlocked .passage-lock {
+  display: none;
+}
+
+#secret-passage.unlocked .passage-portal {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 45%, #e0f2fe 0%, #38bdf8 35%, #7c3aed 75%, #1e1b4b 100%);
+  animation: portalShimmer 2.4s ease-in-out infinite;
+}
+
+@keyframes portalShimmer {
+  0%, 100% {
+    filter: brightness(0.95);
+  }
+  50% {
+    filter: brightness(1.25);
+  }
+}
+
 #start-screen.hidden {
   display: none;
 }

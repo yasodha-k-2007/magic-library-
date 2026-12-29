@@ -15,6 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const checkArrangementBtn = document.getElementById('check-arrangement-btn');
   const arrangementFeedbackEl = document.getElementById('arrangement-feedback');
   const magicBannerEl = document.getElementById('magic-banner');
+  const secretPassageEl = document.getElementById('secret-passage');
   const scoreEl = document.getElementById('score');
   const levelEl = document.getElementById('level');
 
@@ -373,12 +374,20 @@ document.addEventListener('DOMContentLoaded', () => {
     if (magicBannerEl) {
       magicBannerEl.classList.remove('hidden');
     }
+    if (secretPassageEl) {
+      secretPassageEl.classList.remove('locked');
+      secretPassageEl.classList.add('unlocked');
+    }
   }
 
   function deactivateMagic() {
     gameContainer.classList.remove('magic-active');
     if (magicBannerEl) {
       magicBannerEl.classList.add('hidden');
+    }
+    if (secretPassageEl) {
+      secretPassageEl.classList.remove('unlocked');
+      secretPassageEl.classList.add('locked');
     }
   }
 
