@@ -11,6 +11,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const hazardsLayer = document.getElementById('hazards-layer');
   const bookInfoEl = document.getElementById('book-info');
   const healthEl = document.getElementById('health');
+  const healthFillEl = document.getElementById('health-fill');
+  const timerEl = document.getElementById('timer');
   const booksCountEl = document.getElementById('books-count');
   const arrangementPanel = document.getElementById('arrangement-panel');
   const puzzleSlotsEl = document.getElementById('puzzle-slots');
@@ -108,6 +110,8 @@ document.addEventListener('DOMContentLoaded', () => {
   let score = 0;
   let health = 3;
   let invulnerableUntil = 0;
+  let timeLeft = 60;
+  let countdownTimer = null;
   let currentLevel = 1;
   let level2Unlocked = false;
   let selectedBookId = null;
@@ -257,6 +261,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (healthEl) {
       healthEl.textContent = `Health: ${health}`;
     }
+    if (healthFillEl) {
+      healthFillEl.style.width = `${(health / 3) * 100}%`;
+    }
+    if (timerEl) {
+      timerEl.textContent = `Time: ${timeLeft}s`;
+    }
     if (booksCountEl) {
       booksCountEl.textContent = `Books: ${collectedCount} / ${getActiveCatalog().length}`;
     }
@@ -325,6 +335,32 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         }
       }
+    }
+  }
+
+  function startCountdown() {
+    stopCountdown();
+    timeLeft = currentLevel >= 2 ? 75 : 60;
+    updateHud();
+    countdownTimer = setInterval(() => {
+      if (!player.active) return;
+      timeLeft = Math.max(0, timeLeft - 1);
+      updateHud();
+      if (timeLeft <= 0) {
+        stopCountdown();
+        player.active = false;
+        if (magicBannerEl) {
+          magicBannerEl.textContent = "Time's Up! Press Start or Reset.";
+          magicBannerEl.classList.remove('hidden');
+        }
+      }
+    }, 1000);
+  }
+
+  function stopCountdown() {
+    if (countdownTimer) {
+      clearInterval(countdownTimer);
+      countdownTimer = null;
     }
   }
 
@@ -559,6 +595,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (rectsOverlap(player, passageBox)) {
       player.active = false;
+      stopCountdown();
       level2Unlocked = true;
       if (magicBannerEl) {
         magicBannerEl.textContent = `Level ${currentLevel} Complete!`;
@@ -630,6 +667,7 @@ document.addEventListener('DOMContentLoaded', () => {
     centerPlayer();
     checkBookIdentification();
     startBgMusic();
+    startCountdown();
     animationFrameId = requestAnimationFrame(updatePlayer);
   }
 
@@ -641,11 +679,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     keys.clear();
     stopBgMusic();
+    stopCountdown();
     currentLevel = 1;
     level2Unlocked = false;
     collectedCount = 0;
     score = 0;
     health = 3;
+    timeLeft = 60;
     updateHud();
     clearBooks();
     clearHazards();

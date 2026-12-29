@@ -11,7 +11,13 @@
     <header id="game-header">
       <h1>Magic Library</h1>
       <div id="game-hud">
-        <span id="health">Health: 3</span>
+        <div class="hud-health">
+          <span id="health">Health: 3</span>
+          <div id="health-bar" aria-label="Player health bar">
+            <div id="health-fill"></div>
+          </div>
+        </div>
+        <span id="timer">Time: 60s</span>
         <span id="books-count">Books: 0 / 5</span>
         <span id="score">Score: 0</span>
         <span id="level">Level: 1</span>
